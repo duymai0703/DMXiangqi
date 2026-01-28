@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Cờ Tướng Online - Duy Mai</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ================== UI COLOR POLISH (KHÔNG ĐỤNG LOGIC) ================== */
+
+/* Nền tổng dịu mắt hơn */
+body {
+    background: linear-gradient(180deg, #0a192f 0%, #112240 100%) !important;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+
+/* Topbar sang & ít gắt */
+.topbar {
+    display: grid; 
+    grid-template-columns: repeat(4, 1fr);
+    background: linear-gradient(to right, #0a192f, #112240) !important;
+    border-bottom: 3px solid #020c1b !important;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    padding: 0;
+}
+
+.topbar button {
+    border: none;
+    background: transparent;
+    color: #64ffda !important;
+    padding: 16px 5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 15px;
+    transition: all 0.3s;
+    border-right: 1px solid rgba(255,255,255,0.1);
+}
+
+.topbar button:hover {
+    background: rgba(100, 255, 218, 0.15) !important;
+    transform: translateY(-1px);
+}
+
+.topbar button:last-child {
+    border-right: none;
+}
+
+/* Panel trái & phải – màu thẫm hiện đại */
+.left, .right {
+    background: linear-gradient(
+        180deg,
+        rgba(10, 25, 47, 0.95),
+        rgba(7, 20, 40, 0.95)
+    ) !important;
+    border-color: rgba(100, 255, 218, 0.25) !important;
+    color: #ccd6f6;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.left {
+    width: 320px !important;
+    min-width: 320px !important;
+    margin-right: 20px !important;
+}
+
+.right {
+    width: 350px !important;
+    min-width: 350px !important;
+    margin-left: 20px !important;
+    overflow-y: auto;
+}
+
+/* Tiêu đề panel */
+.left h3, .right h4 {
+    color: #64ffda !important;
+    margin-top: 0;
+}
+
+.left h3 { font-size: 18px; }
+.right h4 { font-size: 16px; }
+
+/* Checkbox / radio hover nhẹ */
+.left label {
+    display: block;
+    margin: 10px 0;
+    padding: 8px 12px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    transition: background 0.3s;
+}
+
+.left label:hover {
+    background: rgba(100, 255, 218, 0.1) !important;
+}
+
+.left input[type="radio"], .left input[type="checkbox"] {
+    margin-right: 10px;
+    transform: scale(1.2);
+}
+
+.left hr {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    margin: 20px 0;
+}
+
+/* Bàn cờ – màu thẫm */
+.board-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+}
+
+.board-container {
+    position: relative;
+    width: 700px;
+    height: 780px;
+    background: linear-gradient(145deg, #1a1a2e, #16213e) !important;
+    border: 12px solid #0a192f !important;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.05);
+    overflow: hidden;
+}
+
+#chessBoard {
+    position: absolute;
+    top: 0;
+    left: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+    transform: rotate(0deg);
+    transition: transform 0.5s ease;
+}
+
+/* Chữ "楚河 漢界" rõ & sang hơn */
+.river-label {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: space-between;
+    padding: 0 40px;
+    font-size: 22px;
+    color: #64ffda !important;
+    font-style: italic;
+    font-weight: bold;
+    letter-spacing: 3px;
+    pointer-events: none;
+    z-index: 1;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.8) !important;
+}
+
+/* Thông tin quân cờ ở dưới bàn cờ */
+.piece-info-container {
+    width: 700px;
+    margin-top: 15px;
+    background: linear-gradient(
+        180deg,
+        rgba(10, 25, 47, 0.95),
+        rgba(7, 20, 40, 0.95)
+    ) !important;
+    color: #ccd6f6;
+    padding: 15px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    border: 1px solid rgba(100, 255, 218, 0.25) !important;
+    text-align: center;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Stats nhìn nổi hơn */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.stat-item {
+    background: rgba(255,255,255,0.06) !important;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 20px;
+    font-weight: bold;
+    color: #64ffda !important;
+    margin-top: 5px;
+}
+
+/* Lịch sử nước đi */
+.move-history {
+    margin-top: 25px;
+}
+
+.move {
+    display: grid;
+    grid-template-columns: 1fr 50px 60px 1fr;
+    font-size: 14px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+    align-items: center;
+    color: #8892b0;
+}
+
+.move-header {
+    font-weight: bold;
+    background: rgba(100, 255, 218, 0.12) !important;
+    padding: 10px 0;
+    border-radius: 6px;
+    color: #64ffda;
+    margin-bottom: 5px;
+}
+
+/* FEN input section */
+.fen-input-section {
+    background: rgba(17, 34, 64, 0.7);
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.fen-input-section textarea {
+    width: 100%;
+    height: 90px;
+    background: rgba(23, 42, 76, 0.8);
+    border: 2px solid #0a192f;
+    border-radius: 6px;
+    padding: 12px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 14px;
+    margin: 12px 0;
+    resize: vertical;
+    color: #ccd6f6;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.fen-input-section button {
+    background: linear-gradient(to bottom, #112240, #0a192f);
+    color: #64ffda;
+    border: none;
+    padding: 10px 18px;
+    margin: 5px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+    min-width: 120px;
+}
+
+.fen-input-section button:hover {
+    background: linear-gradient(to bottom, #1a2c4d, #112240);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+/* Button ví dụ thế cờ (ĐÃ XÓA) */
+.examples {
+    display: none !important;
+}
+
+/* Query results */
+.query-results {
+    background: rgba(17, 34, 64, 0.7);
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.query-results pre {
+    background: #0a192f;
+    color: #64ffda;
+    padding: 16px;
+    border-radius: 6px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid #112240;
+    line-height: 1.5;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+}
+
+/* Footer nhẹ hơn */
+.footer {
+    text-align: center;
+    color: #8892b0 !important;
+    padding: 15px;
+    font-size: 13px;
+    background: rgba(10, 25, 47, 0.95) !important;
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+/* ========== CÁC THÀNH PHẦN KHÁC ========== */
+
+.main {
+    display: grid;
+    grid-template-columns: 320px 1fr 350px;
+    gap: 20px;
+    padding: 15px;
+    height: calc(100vh - 70px);
+    background: #0a192f;
+}
+
+/* CHỈNH SỬA: Tọa độ hiển thị */
+.coordinate-display {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(10, 25, 47, 0.9);
+    color: #64ffda;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 10;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    border: 1px solid rgba(100, 255, 218, 0.3);
+}
+
+/* XÓA TỌA ĐỘ SỐ - THỨ 2: Số liệt kê 2 hàng dọc không cần thiết */
+.coordinate-numbers {
+    display: none !important;
+}
+
+.coordinate-col, .coordinate-row {
+    display: none !important;
+}
+
+/* MŨI TÊN PHÂN TÍCH AI - ĐÃ SỬA: MÀU TÍM ĐẬM, MỎNG VÀ NHỌN HƠN */
+.analysis-arrow {
+    position: absolute;
+    pointer-events: none;
+    z-index: 8;
+    transition: opacity 0.3s;
+}
+
+.arrow-line {
+    stroke: rgba(138, 43, 226, 0.9); /* Màu tím đậm */
+    stroke-width: 2.5; /* Mỏng hơn */
+    fill: none;
+    marker-end: url(#arrowhead);
+}
+
+.arrow-head {
+    fill: rgba(138, 43, 226, 0.9); /* Màu tím đậm */
+}
+
+.analysis-dot {
+    position: absolute;
+    width: 10px; /* Nhỏ hơn */
+    height: 10px; /* Nhỏ hơn */
+    background: rgba(138, 43, 226, 0.9); /* Màu tím đậm */
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 7;
+    animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+    0% { box-shadow: 0 0 0 0 rgba(138, 43, 226, 0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(138, 43, 226, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(138, 43, 226, 0); }
+}
+
+/* CHẤM ĐƯỜNG ĐI CỦA QUÂN */
+.move-dots {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.move-dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: rgba(100, 255, 218, 0.8);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    animation: dotPulse 1.5s infinite alternate;
+}
+
+@keyframes dotPulse {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+    100% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+}
+
+.capture-dot {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255, 107, 107, 0.9);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    animation: capturePulse 1.5s infinite alternate;
+}
+
+@keyframes capturePulse {
+    0% { transform: translate(-50%, -50%) scale(1); border-width: 2px; }
+    100% { transform: translate(-50%, -50%) scale(1.1); border-width: 4px; }
+}
+
+/* CHỈNH SỬA: Di chuyển rules-display ra ngoài bàn cờ cùng với logo */
+.rules-display {
+    position: fixed;
+    top: 70px;
+    right: 15px;
+    background: rgba(10, 25, 47, 0.95);
+    color: #ccd6f6;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    border: 1px solid rgba(100, 255, 218, 0.3);
+    max-width: 300px;
+    max-height: 200px;
+    overflow-y: auto;
+    display: none;
+}
+
+/* CHỈNH SỬA: Di chuyển nút logo quyển sách ra ngoài bàn cờ */
+.show-rules-btn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    background: #112240;
+    color: #64ffda;
+    border: 1px solid rgba(100, 255, 218, 0.3);
+    padding: 10px 15px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    z-index: 1001;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: all 0.3s;
+}
+
+.show-rules-btn:hover {
+    background: #1a2c4d;
+    transform: scale(1.1);
+}
+
+/* Thông báo chiếu tướng đỡ chói */
+.check-warning {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, #112240, #0a192f) !important;
+    color: #ff6b6b;
+    padding: 20px;
+    border-radius: 10px;
+    z-index: 100;
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    animation: pulse 1.5s infinite;
+    display: none;
+    border: 2px solid #ff6b6b;
+}
+
+/* Thông báo chiến thắng */
+.win-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, #112240, #0a192f);
+    color: #64ffda;
+    padding: 30px 50px;
+    border-radius: 15px;
+    z-index: 200;
+    font-size: 28px;
+    font-weight: bold;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border: 2px solid #64ffda;
+    animation: winPulse 2s infinite;
+    display: none;
+    max-width: 400px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+@keyframes winPulse {
+    0% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.05); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes pulse {
+    0% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.05); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Hiệu ứng ăn quân */
+.capture-animation {
+    animation: capture 0.5s ease-out;
+}
+
+@keyframes capture {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.7; }
+    100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+}
+
+.loading {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(10, 25, 47, 0.95);
+    color: #64ffda;
+    padding: 30px 40px;
+    border-radius: 12px;
+    z-index: 1000;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    border: 1px solid rgba(100, 255, 218, 0.3);
+    text-align: center;
+    min-width: 200px;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(100, 255, 218, 0.3);
+    border-top-color: #64ffda;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Nút phân tích tích cực */
+.analysis-active {
+    background: rgba(138, 43, 226, 0.2) !important;
+    color: #8a2be2 !important;
+    border: 1px solid #8a2be2 !important;
+}
+
+/* Responsive */
+@media (max-width: 1400px) {
+    .main {
+        grid-template-columns: 280px 1fr 320px !important;
+    }
+    .left {
+        width: 280px !important;
+        min-width: 280px !important;
+    }
+    .right {
+        width: 320px !important;
+        min-width: 320px !important;
+    }
+    .board-container {
+        width: 600px !important;
+        height: 670px !important;
+    }
+    .piece-info-container {
+        width: 600px !important;
+    }
+}
+
+@media (max-width: 1200px) {
+    .main {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto 1fr auto !important;
+        height: auto !important;
+    }
+    .left, .right {
+        width: 100% !important;
+        min-width: 100% !important;
+        margin: 10px 0 !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .board-container {
+        width: 95vw !important;
+        height: auto !important;
+        aspect-ratio: 9/10 !important;
+        max-width: 500px !important;
+    }
+    .piece-info-container {
+        width: 95vw !important;
+        max-width: 500px !important;
+        font-size: 12px !important;
+        padding: 10px 15px !important;
+    }
+    .topbar {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .topbar button {
+        padding: 12px 5px;
+        font-size: 13px;
+    }
+    /* Điều chỉnh cho mobile */
+    .show-rules-btn {
+        position: fixed;
+        top: 70px;
+        right: 10px;
+        padding: 8px 12px;
+        font-size: 16px;
+    }
+    .rules-display {
+        top: 110px;
+        right: 10px;
+        max-width: 250px;
+        max-height: 150px;
+    }
+}
+
+/* Animation cho xoay bàn cờ */
+.rotated {
+    transform: rotate(180deg);
+}
+
+/* FLIP ANIMATION */
+.flipped {
+    transform: rotate(180deg) scaleX(-1); /* Xoay 180 độ và lật ngang */
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP BAR - ĐÃ XÓA NÚT "NHẬP FEN" -->
+<div class="topbar">
+    <button onclick="copyFen()">📋 Sao chép FEN</button>
+    <button onclick="resetBoard()">🔄 Bắt đầu lại</button>
+    <button onclick="rotateBoard()">🔄 Xoay bàn cờ</button>
+    <button id="analyzeBtn" onclick="toggleAnalysis()">🔍 Phân tích</button>
+</div>
+
+<div class="main">
+
+    <!-- LEFT PANEL -->
+    <div class="left">
+        <h3>⚙️ CÀI ĐẶT</h3>
+        
+        <label><input type="radio" name="side" checked onclick="setSide('w')"> 🔴 Lượt bên Đỏ</label>
+        <label><input type="radio" name="side" onclick="setSide('b')"> ⚫ Lượt bên Đen</label>
+
+        <hr>
+
+        <label><input type="checkbox" checked id="applyRules"> 📏 Áp dụng luật cờ tướng</label>
+
+        <hr>
+        
+        <h3>📊 THỐNG KÊ</h3>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div>Quân Đỏ</div>
+                <div class="stat-value" id="redPieces">16</div>
+            </div>
+            <div class="stat-item">
+                <div>Quân Đen</div>
+                <div class="stat-value" id="blackPieces">16</div>
+            </div>
+            <div class="stat-item">
+                <div>Nước đi</div>
+                <div class="stat-value" id="moveCount">0</div>
+            </div>
+            <div class="stat-item">
+                <div>Đánh giá</div>
+                <div class="stat-value" id="evaluation">+0.0</div>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <h3>🎮 ĐIỀU KHIỂN</h3>
+        <div style="font-size:13px; line-height:1.6;">
+            <div>• Click quân: Chọn để di chuyển</div>
+            <div>• Click ô: Di chuyển/quân đối phương: Ăn quân</div>
+            <div>• ESC: Bỏ chọn quân</div>
+            <div>• Chấm xanh: Ô có thể đi</div>
+            <div>• Vòng đỏ: Có thể ăn quân</div>
+            <div>• Tốt qua sông: Có thể đi ngang!</div>
+            <div>• Xoay bàn cờ: Đổi góc nhìn & lật quân</div>
+            <div>• 🔍 Phân tích: AI đề xuất nước đi</div>
+        </div>
+    </div>
+
+    <!-- BOARD -->
+    <div class="board-wrap">
+        <div class="board-container">
+            <canvas id="chessBoard" width="700" height="780"></canvas>
+            <div class="river-label">
+                <span>楚 河</span>
+                <span>漢 界</span>
+            </div>
+            <!-- DIV CHO CHẤM ĐƯỜNG ĐI -->
+            <div class="move-dots" id="moveDots"></div>
+            <!-- SVG cho mũi tên phân tích -->
+            <svg id="arrowCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8;">
+                <defs>
+                    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                        <polygon points="0 0, 8 3, 0 6" fill="rgba(138, 43, 226, 0.9)"/>
+                    </marker>
+                </defs>
+            </svg>
+            <div class="coordinate-display" id="coordinateDisplay">Tọa độ: (1,1)</div>
+            <div class="check-warning" id="checkWarning">CHIẾU TƯỚNG!</div>
+            <div class="win-message" id="winMessage"></div>
+        </div>
+        
+        <!-- THÔNG TIN QUÂN CỜ Ở DƯỚI BÀN CỜ -->
+        <div class="piece-info-container" id="pieceInfo">
+            Không có quân được chọn
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right">
+        <div class="fen-input-section">
+            <h4>🔍 CHESSDB QUERY</h4>
+            <textarea id="fenInput" placeholder="Nhập FEN (Forsyth-Edwards Notation)... 
+Ví dụ: rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w"></textarea>
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <button onclick="loadFen()">📥 Tải FEN</button>
+                <button onclick="clearFen()">🗑️ Xóa</button>
+                <button onclick="queryChessDB()">📘 Truy vấn DB</button>
+            </div>
+        </div>
+        
+        <div class="query-results">
+            <h4>📄 KẾT QUẢ PHÂN TÍCH AI</h4>
+            <pre id="queryResult">Chưa có kết quả.
+Nhấn nút "🔍 Phân tích" để AI đề xuất nước đi tốt nhất.
+
+Thông tin sẽ hiển thị:
+• Nước đi đề xuất
+• Đánh giá thế trận
+• Chiến lược đề xuất</pre>
+        </div>
+        
+        <div class="move-history">
+            <h4>📜 LỊCH SỬ NƯỚC ĐI</h4>
+            <div class="move move-header">
+                <div>Nước đi</div>
+                <div>Hệ</div>
+                <div>Điểm</div>
+                <div>Ghi chú</div>
+            </div>
+            <div id="movesList">
+                <!-- Lịch sử sẽ được thêm động -->
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- LOADING OVERLAY -->
+<div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div id="loadingText">Đang phân tích nước đi...</div>
+</div>
+
+<!-- NÚT HIỂN THỊ LUẬT -->
+<button class="show-rules-btn" onclick="toggleRules()">📖</button>
+<div class="rules-display" id="rulesDisplay"></div>
+
+<div class="footer">
+    ♟️ Cờ Tướng Online | Bàn cờ chuẩn 9×10 với đầy đủ luật di chuyển và ăn quân | <strong>AI Phân tích nước đi thông minh!</strong>
+</div>
+
+<script>
+// Xiangqi piece mapping (FEN to Chinese characters) - CHUẨN
+const pieceMap = {
+    'r': {char: '車', name: 'Xe Đen', type: 'rook', value: 9},
+    'R': {char: '俥', name: 'Xe Đỏ', type: 'rook', value: 9},
+    'n': {char: '馬', name: 'Mã Đen', type: 'knight', value: 4},
+    'N': {char: '傌', name: 'Mã Đỏ', type: 'knight', value: 4},
+    'b': {char: '象', name: 'Tượng Đen', type: 'elephant', value: 2},
+    'B': {char: '相', name: 'Tượng Đỏ', type: 'elephant', value: 2},
+    'a': {char: '士', name: 'Sĩ Đen', type: 'advisor', value: 2},
+    'A': {char: '仕', name: 'Sĩ Đỏ', type: 'advisor', value: 2},
+    'k': {char: '將', name: 'Tướng Đen', type: 'king', value: 1000},
+    'K': {char: '帥', name: 'Tướng Đỏ', type: 'king', value: 1000},
+    'c': {char: '炮', name: 'Pháo Đen', type: 'cannon', value: 4.5},
+    'C': {char: '砲', name: 'Pháo Đỏ', type: 'cannon', value: 4.5},
+    'p': {char: '卒', name: 'Tốt Đen', type: 'pawn', value: 1},
+    'P': {char: '兵', name: 'Binh Đỏ', type: 'pawn', value: 1}
+};
+
+// Các thế cờ ví dụ
+const examples = {
+    standard: {
+        name: "Thế cờ đầu tiêu chuẩn",
+        fen: "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w",
+        description: "Vị trí bắt đầu chuẩn của cờ tướng"
+    }
+};
+
+// Biến toàn cục
+const canvas = document.getElementById('chessBoard');
+const ctx = canvas.getContext('2d');
+const arrowCanvas = document.getElementById('arrowCanvas');
+const moveDotsContainer = document.getElementById('moveDots');
+const w = 70; // Kích thước ô
+
+let currentFen = examples.standard.fen;
+let currentSide = 'w';
+let moveHistory = [];
+let selectedPiece = null;
+let pieces = [];
+let boardState = Array(10).fill().map(() => Array(9).fill(null));
+let validMoves = [];
+let inCheck = false;
+let gameOver = false;
+
+// Biến mới: trạng thái xoay bàn cờ
+let boardRotated = false;
+
+// Biến phân tích AI
+let analysisMode = false;
+let analysisArrows = [];
+let bestMoves = { red: null, black: null };
+
+// ========== HỆ THỐNG TỌA ĐỘ TƯƠNG ĐỐI ==========
+
+// Hàm chuyển đổi cột theo quan điểm của từng bên
+function getPlayerCol(col, pieceColor) {
+    if (pieceColor === 'red') {
+        return 9 - col;
+    } else {
+        return col + 1;
+    }
+}
+
+// Hàm chuyển đổi hàng theo quan điểm của từng bên
+function getPlayerRow(row, pieceColor) {
+    if (pieceColor === 'red') {
+        return row + 1;
+    } else {
+        return 10 - row;
+    }
+}
+
+// Lấy hướng di chuyển tương đối
+function getRelativeDirection(fromRow, fromCol, toRow, toCol, pieceColor) {
+    // Nếu cùng hàng -> bình
+    if (fromRow === toRow) {
+        return 'bình';
+    }
+    
+    // Xác định tiến/thoái dựa trên màu quân
+    if (pieceColor === 'red') {
+        return toRow < fromRow ? 'tiến' : 'thoái';
+    } else {
+        return toRow > fromRow ? 'tiến' : 'thoái';
+    }
+}
+
+// Đếm số bước đi thực tế (số giao điểm)
+function countSteps(fromRow, fromCol, toRow, toCol) {
+    // Đếm số ô thực tế đã đi
+    if (fromRow === toRow) {
+        return Math.abs(toCol - fromCol); // Số cột đã đi
+    } else {
+        return Math.abs(toRow - fromRow); // Số hàng đã đi
+    }
+}
+
+// ========== VẼ BÀN CỜ VÀ QUÂN CỜ ==========
+
+// Vẽ bàn cờ với màu thẫm
+function drawBoard() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Áp dụng xoay nếu cần
+    if (boardRotated) {
+        ctx.save();
+        ctx.translate(canvas.width, canvas.height);
+        ctx.rotate(Math.PI);
+    }
+    
+    // Vẽ nền bàn cờ - màu thẫm
+    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    gradient.addColorStop(0, '#1a1a2e');
+    gradient.addColorStop(1, '#16213e');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Vẽ sông - màu xanh đậm
+    ctx.fillStyle = '#0a192f';
+    ctx.fillRect(0, 5*w, canvas.width, w);
+    
+    // Hiệu ứng sông - tinh tế hơn
+    ctx.fillStyle = 'rgba(100, 255, 218, 0.1)';
+    for (let i = 0; i < 9; i++) {
+        ctx.beginPath();
+        ctx.arc(w/2 + i * w, 5.5*w, 6, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
+    // Viền bàn cờ - màu xanh đậm
+    ctx.strokeStyle = "#0a192f";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+    
+    // Vẽ đường kẻ - màu xanh nhạt
+    ctx.strokeStyle = "#64ffda";
+    ctx.lineWidth = 1.5;
+    ctx.font = 'bold 28px "Microsoft YaHei", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Vẽ 10 đường ngang
+    for (let i = 0; i < 10; i++) {
+        ctx.beginPath();
+        ctx.moveTo(w, w + i * w);
+        ctx.lineTo(9 * w, w + i * w);
+        ctx.stroke();
+    }
+
+    // Vẽ 9 đường dọc
+    for (let i = 1; i <= 9; i++) {
+        ctx.beginPath();
+        ctx.moveTo(w + (i - 1) * w, w);
+        ctx.lineTo(w + (i - 1) * w, 5 * w);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(w + (i - 1) * w, 6 * w);
+        ctx.lineTo(w + (i - 1) * w, 10 * w);
+        ctx.stroke();
+    }
+
+    // Vẽ Cửu Cung - màu xanh nhạt
+    ctx.beginPath();
+    ctx.moveTo(4 * w, w);
+    ctx.lineTo(6 * w, 3 * w);
+    ctx.moveTo(6 * w, w);
+    ctx.lineTo(4 * w, 3 * w);
+    ctx.moveTo(4 * w, 8 * w);
+    ctx.lineTo(6 * w, 10 * w);
+    ctx.moveTo(6 * w, 8 * w);
+    ctx.lineTo(4 * w, 10 * w);
+    ctx.stroke();
+    
+    // Vẽ chấm tròn - màu xanh nhạt
+    ctx.fillStyle = '#64ffda';
+    const dotPositions = [
+        [2, 1], [2, 7],
+        [3, 0], [3, 2], [3, 4], [3, 6], [3, 8],
+        [6, 0], [6, 2], [6, 4], [6, 6], [6, 8],
+        [7, 1], [7, 7]
+    ];
+    
+    dotPositions.forEach(([row, col]) => {
+        const x = w + col * w;
+        const y = w + row * w;
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    
+    if (boardRotated) {
+        ctx.restore();
+    }
+}
+
+// Vẽ quân cờ - ĐÃ SỬA: LẬT NGƯỢC 180 ĐỘ VÀ LẬT NGANG
+function drawPieces() {
+    pieces.forEach(piece => {
+        let displayRow = piece.row;
+        let displayCol = piece.col;
+        
+        if (boardRotated) {
+            displayRow = 9 - piece.row;
+            displayCol = 8 - piece.col;
+        }
+        
+        const x = w + displayCol * w;
+        const y = w + displayRow * w;
+        const radius = 28;
+        
+        // Vẽ nền quân cờ
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        
+        const gradient = ctx.createRadialGradient(
+            x - 10, y - 10, 5,
+            x, y, radius
+        );
+        
+        if (piece.color === 'red') {
+            if (piece === selectedPiece) {
+                gradient.addColorStop(0, '#ff6b6b');
+                gradient.addColorStop(1, '#ff4757');
+            } else {
+                gradient.addColorStop(0, '#ffa8a8');
+                gradient.addColorStop(1, '#ff6b6b');
+            }
+        } else {
+            if (piece === selectedPiece) {
+                gradient.addColorStop(0, '#747d8c');
+                gradient.addColorStop(1, '#57606f');
+            } else {
+                gradient.addColorStop(0, '#a4b0be');
+                gradient.addColorStop(1, '#747d8c');
+            }
+        }
+        
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        
+        // Viền quân cờ
+        ctx.strokeStyle = piece.color === 'red' ? '#ff4757' : '#2f3542';
+        ctx.lineWidth = piece === selectedPiece ? 3 : 2;
+        ctx.stroke();
+        
+        // Vẽ chữ quân cờ - ĐÃ SỬA: LẬT NGƯỢC HOÀN TOÀN KHI XOAY
+        ctx.save();
+        if (boardRotated) {
+            ctx.translate(x, y);
+            ctx.rotate(Math.PI); // Xoay 180 độ
+            ctx.scale(-1, 1);   // Lật ngang
+            ctx.translate(-x, -y);
+        }
+        
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 30px "Microsoft YaHei", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(piece.char, x, y);
+        ctx.restore();
+        
+        // Hiệu ứng chiếu tướng
+        if (piece.type === 'king' && isInCheck(piece.color)) {
+            ctx.strokeStyle = '#ff4757';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(x, y, radius + 2, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        
+        // Dấu hiệu tốt đã qua sông
+        if (piece.type === 'pawn' && hasCrossedRiver(piece)) {
+            ctx.fillStyle = piece.color === 'red' ? 'rgba(255, 107, 107, 0.2)' : 'rgba(47, 53, 66, 0.2)';
+            ctx.beginPath();
+            ctx.arc(x, y, radius - 5, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Mũi tên ngang
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x - 12, y);
+            ctx.lineTo(x + 12, y);
+            ctx.moveTo(x + 9, y - 3);
+            ctx.lineTo(x + 12, y);
+            ctx.lineTo(x + 9, y + 3);
+            ctx.stroke();
+        }
+    });
+}
+
+// Vẽ chấm đường đi - HÀM MỚI
+function drawMoveDots() {
+    // Xóa tất cả chấm cũ
+    moveDotsContainer.innerHTML = '';
+    
+    if (!selectedPiece || validMoves.length === 0) return;
+    
+    validMoves.forEach(move => {
+        let displayRow = move.row;
+        let displayCol = move.col;
+        
+        if (boardRotated) {
+            displayRow = 9 - move.row;
+            displayCol = 8 - move.col;
+        }
+        
+        const x = w + displayCol * w;
+        const y = w + displayRow * w;
+        
+        const targetPiece = boardState[move.row][move.col];
+        
+        if (targetPiece) {
+            // Vẽ vòng tròn đỏ cho vị trí có thể ăn quân
+            const captureDot = document.createElement('div');
+            captureDot.className = 'capture-dot';
+            captureDot.style.left = `${x}px`;
+            captureDot.style.top = `${y}px`;
+            moveDotsContainer.appendChild(captureDot);
+        } else {
+            // Vẽ chấm xanh cho vị trí trống
+            const moveDot = document.createElement('div');
+            moveDot.className = 'move-dot';
+            moveDot.style.left = `${x}px`;
+            moveDot.style.top = `${y}px`;
+            moveDotsContainer.appendChild(moveDot);
+        }
+    });
+}
+
+// Vẽ mũi tên phân tích
+function drawAnalysisArrows() {
+    // Xóa các mũi tên cũ
+    arrowCanvas.innerHTML = '<defs><marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="rgba(138, 43, 226, 0.9)"/></marker></defs>';
+    
+    // Vẽ các mũi tên mới
+    analysisArrows.forEach(arrow => {
+        let fromRow = arrow.from.row;
+        let fromCol = arrow.from.col;
+        let toRow = arrow.to.row;
+        let toCol = arrow.to.col;
+        
+        // Điều chỉnh tọa độ khi bàn cờ bị xoay
+        if (boardRotated) {
+            fromRow = 9 - arrow.from.row;
+            fromCol = 8 - arrow.from.col;
+            toRow = 9 - arrow.to.row;
+            toCol = 8 - arrow.to.col;
+        }
+        
+        const fromX = w + fromCol * w;
+        const fromY = w + fromRow * w;
+        const toX = w + toCol * w;
+        const toY = w + toRow * w;
+        
+        // Tạo đường mũi tên
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', fromX);
+        line.setAttribute('y1', fromY);
+        line.setAttribute('x2', toX);
+        line.setAttribute('y2', toY);
+        line.setAttribute('class', 'arrow-line');
+        line.setAttribute('marker-end', 'url(#arrowhead)');
+        arrowCanvas.appendChild(line);
+        
+        // Vẽ điểm bắt đầu
+        const startCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        startCircle.setAttribute('cx', fromX);
+        startCircle.setAttribute('cy', fromY);
+        startCircle.setAttribute('r', '5');
+        startCircle.setAttribute('fill', 'rgba(138, 43, 226, 0.9)');
+        startCircle.setAttribute('class', 'arrow-head');
+        arrowCanvas.appendChild(startCircle);
+        
+        // Vẽ điểm kết thúc
+        const endCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        endCircle.setAttribute('cx', toX);
+        endCircle.setAttribute('cy', toY);
+        endCircle.setAttribute('r', '5');
+        endCircle.setAttribute('fill', 'rgba(138, 43, 226, 0.9)');
+        endCircle.setAttribute('class', 'arrow-head');
+        arrowCanvas.appendChild(endCircle);
+    });
+}
+
+// Hàm vẽ lại tất cả
+function drawAll() {
+    drawBoard();
+    drawPieces();
+    drawMoveDots();
+    drawAnalysisArrows();
+}
+
+// Kiểm tra tốt đã qua sông
+function hasCrossedRiver(piece) {
+    if (piece.type !== 'pawn') return false;
+    if (piece.color === 'black') return piece.row >= 5;
+    return piece.row <= 4;
+}
+
+// ========== XỬ LÝ CLICK VÀ TỌA ĐỘ ==========
+
+function handleCanvasClick(event) {
+    if (gameOver) return;
+    
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    
+    // Chuyển đổi tọa độ click sang tọa độ board
+    let col, row;
+    
+    if (boardRotated) {
+        const rotatedX = canvas.width - x;
+        const rotatedY = canvas.height - y;
+        col = Math.floor((rotatedX - w/2) / w);
+        row = Math.floor((rotatedY - w/2) / w);
+    } else {
+        col = Math.floor((x - w/2) / w);
+        row = Math.floor((y - w/2) / w);
+    }
+    
+    // Hiển thị tọa độ theo góc nhìn hiện tại
+    const viewColor = boardRotated ? 'black' : 'red';
+    const viewCol = getPlayerCol(col, viewColor);
+    const viewRow = getPlayerRow(row, viewColor);
+    document.getElementById('coordinateDisplay').textContent = `Tọa độ: (${viewCol},${viewRow})`;
+    
+    if (col < 0 || col > 8 || row < 0 || row > 9) return;
+    
+    const clickedPiece = boardState[row][col];
+    
+    if (selectedPiece) {
+        const validation = isValidMove(selectedPiece, selectedPiece.row, selectedPiece.col, row, col);
+        
+        if (validation.valid) {
+            movePiece(selectedPiece.row, selectedPiece.col, row, col, clickedPiece);
+        } else {
+            if (clickedPiece && clickedPiece.color === selectedPiece.color) {
+                if ((currentSide === 'w' && clickedPiece.color === 'red') || 
+                    (currentSide === 'b' && clickedPiece.color === 'black')) {
+                    selectedPiece = clickedPiece;
+                    validMoves = findAllValidMoves(selectedPiece, row, col);
+                    const pieceCol = getPlayerCol(col, selectedPiece.color);
+                    const pieceRow = getPlayerRow(row, selectedPiece.color);
+                    document.getElementById('pieceInfo').textContent = `Đã chọn: ${selectedPiece.name} (${pieceCol},${pieceRow})`;
+                    showPieceRules(selectedPiece);
+                    drawAll();
+                }
+            } else {
+                document.getElementById('pieceInfo').textContent = `Không hợp lệ: ${validation.reason}`;
+                setTimeout(() => {
+                    if (selectedPiece) {
+                        const pieceCol = getPlayerCol(selectedPiece.col, selectedPiece.color);
+                        const pieceRow = getPlayerRow(selectedPiece.row, selectedPiece.color);
+                        document.getElementById('pieceInfo').textContent = `Đã chọn: ${selectedPiece.name} (${pieceCol},${pieceRow})`;
+                    } else {
+                        document.getElementById('pieceInfo').textContent = "Không có quân được chọn";
+                    }
+                }, 2000);
+            }
+        }
+    } else {
+        if (clickedPiece) {
+            if ((currentSide === 'w' && clickedPiece.color === 'red') || 
+                (currentSide === 'b' && clickedPiece.color === 'black')) {
+                selectedPiece = clickedPiece;
+                validMoves = findAllValidMoves(selectedPiece, row, col);
+                const pieceCol = getPlayerCol(col, clickedPiece.color);
+                const pieceRow = getPlayerRow(row, clickedPiece.color);
+                document.getElementById('pieceInfo').textContent = `Đã chọn: ${clickedPiece.name} (${pieceCol},${pieceRow})`;
+                showPieceRules(selectedPiece);
+                drawAll();
+            } else {
+                document.getElementById('pieceInfo').textContent = "Không phải lượt của bạn";
+                setTimeout(() => {
+                    document.getElementById('pieceInfo').textContent = "Không có quân được chọn";
+                }, 1500);
+            }
+        } else {
+            document.getElementById('pieceInfo').textContent = "Không có quân được chọn";
+        }
+    }
+}
+
+// ========== LUẬT DI CHUYỂN ==========
+
+function isValidKingMove(piece, fromRow, fromCol, toRow, toCol) {
+    const rowDiff = Math.abs(toRow - fromRow);
+    const colDiff = Math.abs(toCol - fromCol);
+    if (!((rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1))) return false;
+    if (toCol < 3 || toCol > 5) return false;
+    if (piece.color === 'black' && (toRow < 0 || toRow > 2)) return false;
+    if (piece.color === 'red' && (toRow < 7 || toRow > 9)) return false;
+    return true;
+}
+
+function isValidAdvisorMove(piece, fromRow, fromCol, toRow, toCol) {
+    const rowDiff = Math.abs(toRow - fromRow);
+    const colDiff = Math.abs(toCol - fromCol);
+    if (rowDiff !== 1 || colDiff !== 1) return false;
+    if (toCol < 3 || toCol > 5) return false;
+    if (piece.color === 'black' && (toRow < 0 || toRow > 2)) return false;
+    if (piece.color === 'red' && (toRow < 7 || toRow > 9)) return false;
+    return true;
+}
+
+function isValidElephantMove(piece, fromRow, fromCol, toRow, toCol) {
+    const rowDiff = Math.abs(toRow - fromRow);
+    const colDiff = Math.abs(toCol - fromCol);
+    if (rowDiff !== 2 || colDiff !== 2) return false;
+    if (piece.color === 'black' && toRow > 4) return false;
+    if (piece.color === 'red' && toRow < 5) return false;
+    const middleRow = (fromRow + toRow) / 2;
+    const middleCol = (fromCol + toCol) / 2;
+    if (boardState[middleRow][middleCol]) return false;
+    return true;
+}
+
+function isValidKnightMove(piece, fromRow, fromCol, toRow, toCol) {
+    const rowDiff = Math.abs(toRow - fromRow);
+    const colDiff = Math.abs(toCol - fromCol);
+    if (!((rowDiff === 2 && colDiff === 1) || (rowDiff === 1 && colDiff === 2))) return false;
+    
+    let blocked = false;
+    if (rowDiff === 2) {
+        const middleRow = (fromRow + toRow) / 2;
+        if (boardState[middleRow][fromCol]) blocked = true;
+    } else {
+        const middleCol = (fromCol + toCol) / 2;
+        if (boardState[fromRow][middleCol]) blocked = true;
+    }
+    
+    return !blocked;
+}
+
+function isValidRookMove(piece, fromRow, fromCol, toRow, toCol) {
+    if (fromRow !== toRow && fromCol !== toCol) return false;
+    
+    let obstacles = 0;
+    if (fromRow === toRow) {
+        const start = Math.min(fromCol, toCol);
+        const end = Math.max(fromCol, toCol);
+        for (let col = start + 1; col < end; col++) {
+            if (boardState[fromRow][col]) {
+                obstacles++;
+                break;
+            }
+        }
+    } else {
+        const start = Math.min(fromRow, toRow);
+        const end = Math.max(fromRow, toRow);
+        for (let row = start + 1; row < end; row++) {
+            if (boardState[row][fromCol]) {
+                obstacles++;
+                break;
+            }
+        }
+    }
+    
+    return obstacles === 0;
+}
+
+function isValidCannonMove(piece, fromRow, fromCol, toRow, toCol) {
+    if (fromRow !== toRow && fromCol !== toCol) return false;
+    
+    let obstacles = 0;
+    if (fromRow === toRow) {
+        const start = Math.min(fromCol, toCol);
+        const end = Math.max(fromCol, toCol);
+        for (let col = start + 1; col < end; col++) {
+            if (boardState[fromRow][col]) obstacles++;
+        }
+    } else {
+        const start = Math.min(fromRow, toRow);
+        const end = Math.max(fromRow, toRow);
+        for (let row = start + 1; row < end; row++) {
+            if (boardState[row][fromCol]) obstacles++;
+        }
+    }
+    
+    const targetPiece = boardState[toRow][toCol];
+    if (targetPiece) return obstacles === 1;
+    return obstacles === 0;
+}
+
+// TỐT SANG SÔNG CÓ THỂ ĐI NGANG
+function isValidPawnMove(piece, fromRow, fromCol, toRow, toCol) {
+    const isBlack = piece.color === 'black';
+    const isRed = piece.color === 'red';
+    
+    if (fromRow === toRow && fromCol === toCol) return false;
+    
+    const rowDiff = toRow - fromRow;
+    const colDiff = Math.abs(toCol - fromCol);
+    const hasCrossed = hasCrossedRiver(piece);
+    
+    if (!hasCrossed) {
+        if (colDiff !== 0) return false;
+        if (isBlack && rowDiff !== 1) return false;
+        if (isRed && rowDiff !== -1) return false;
+        if (Math.abs(rowDiff) !== 1) return false;
+    } else {
+        if (colDiff === 0) {
+            if (isBlack && rowDiff !== 1) return false;
+            if (isRed && rowDiff !== -1) return false;
+            if (Math.abs(rowDiff) !== 1) return false;
+        } else if (colDiff === 1) {
+            if (rowDiff !== 0) return false;
+        } else {
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+function areKingsFacing(row, col, color) {
+    let enemyKing = null;
+    for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 9; c++) {
+            const piece = boardState[r][c];
+            if (piece && piece.type === 'king' && piece.color !== color) {
+                enemyKing = { row: r, col: c };
+                break;
+            }
+        }
+        if (enemyKing) break;
+    }
+    
+    if (!enemyKing) return false;
+    if (col !== enemyKing.col) return false;
+    
+    const startRow = Math.min(row, enemyKing.row);
+    const endRow = Math.max(row, enemyKing.row);
+    let pieceCount = 0;
+    for (let r = startRow + 1; r < endRow; r++) {
+        if (boardState[r][col]) pieceCount++;
+    }
+    
+    return pieceCount === 0;
+}
+
+function willKingsFaceAfterMove(piece, fromRow, fromCol, toRow, toCol) {
+    const originalTarget = boardState[toRow][toCol];
+    const originalFrom = boardState[fromRow][fromCol];
+    
+    boardState[fromRow][fromCol] = null;
+    boardState[toRow][toCol] = piece;
+    
+    let redKing = null, blackKing = null;
+    for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 9; c++) {
+            const p = boardState[r][c];
+            if (p && p.type === 'king') {
+                if (p.color === 'red') redKing = { row: r, col: c };
+                else blackKing = { row: r, col: c };
+            }
+        }
+    }
+    
+    let kingsFace = false;
+    if (redKing && blackKing && redKing.col === blackKing.col) {
+        const startRow = Math.min(redKing.row, blackKing.row);
+        const endRow = Math.max(redKing.row, blackKing.row);
+        let pieceCount = 0;
+        for (let r = startRow + 1; r < endRow; r++) {
+            if (boardState[r][redKing.col]) pieceCount++;
+        }
+        kingsFace = (pieceCount === 0);
+    }
+    
+    boardState[fromRow][fromCol] = originalFrom;
+    boardState[toRow][toCol] = originalTarget;
+    
+    return kingsFace;
+}
+
+function willBeInCheck(piece, fromRow, fromCol, toRow, toCol) {
+    const originalTarget = boardState[toRow][toCol];
+    const originalFrom = boardState[fromRow][fromCol];
+    
+    boardState[fromRow][fromCol] = null;
+    boardState[toRow][toCol] = piece;
+    
+    const inCheck = isInCheck(piece.color);
+    
+    boardState[fromRow][fromCol] = originalFrom;
+    boardState[toRow][toCol] = originalTarget;
+    
+    return inCheck;
+}
+
+function findKing(color) {
+    for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 9; c++) {
+            const piece = boardState[r][c];
+            if (piece && piece.type === 'king' && piece.color === color) {
+                return { row: r, col: c };
+            }
+        }
+    }
+    return null;
+}
+
+function isInCheck(color) {
+    let kingPos = null;
+    for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 9; c++) {
+            const piece = boardState[r][c];
+            if (piece && piece.type === 'king' && piece.color === color) {
+                kingPos = { row: r, col: c };
+                break;
+            }
+        }
+        if (kingPos) break;
+    }
+    
+    if (!kingPos) return false;
+    
+    for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 9; c++) {
+            const piece = boardState[r][c];
+            if (piece && piece.color !== color) {
+                const check = isValidMoveIgnoringKingFace(piece, r, c, kingPos.row, kingPos.col);
+                if (check.valid) return true;
+            }
+        }
+    }
+    
+    return false;
+}
+
+function isValidMoveIgnoringKingFace(piece, fromRow, fromCol, toRow, toCol) {
+    if (toRow < 0 || toRow > 9 || toCol < 0 || toCol > 8) {
+        return { valid: false, reason: "Ngoài bàn cờ" };
+    }
+    
+    if (fromRow === toRow && fromCol === toCol) {
+        return { valid: false, reason: "Không được đứng yên" };
+    }
+    
+    let moveValid = false;
+    
+    switch (piece.type) {
+        case 'king': moveValid = isValidKingMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'advisor': moveValid = isValidAdvisorMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'elephant': moveValid = isValidElephantMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'knight': moveValid = isValidKnightMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'rook': moveValid = isValidRookMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'cannon': moveValid = isValidCannonMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'pawn': moveValid = isValidPawnMove(piece, fromRow, fromCol, toRow, toCol); break;
+        default: return { valid: false, reason: "Loại quân không xác định" };
+    }
+    
+    if (!moveValid) return { valid: false, reason: "Nước đi không hợp lệ theo luật" };
+    
+    const targetPiece = boardState[toRow][toCol];
+    if (targetPiece && targetPiece.color === piece.color) {
+        return { valid: false, reason: "Không thể ăn quân cùng màu" };
+    }
+    
+    return { valid: true, reason: "Hợp lệ" };
+}
+
+function isCheckmate(color) {
+    if (!isInCheck(color)) return false;
+    
+    for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 9; c++) {
+            const piece = boardState[r][c];
+            if (piece && piece.color === color) {
+                const moves = findAllValidMoves(piece, r, c);
+                for (const move of moves) {
+                    const originalTarget = boardState[move.row][move.col];
+                    const originalFrom = boardState[r][c];
+                    
+                    boardState[r][c] = null;
+                    boardState[move.row][move.col] = piece;
+                    
+                    const stillInCheck = isInCheck(color);
+                    
+                    boardState[r][c] = originalFrom;
+                    boardState[move.row][move.col] = originalTarget;
+                    
+                    if (!stillInCheck) return false;
+                }
+            }
+        }
+    }
+    
+    return true;
+}
+
+function showWinMessage(winner) {
+    const winMessage = document.getElementById('winMessage');
+    winMessage.textContent = `Bên ${winner} chiến thắng!`;
+    winMessage.style.display = 'block';
+    gameOver = true;
+}
+
+function isValidMove(piece, fromRow, fromCol, toRow, toCol) {
+    if (toRow < 0 || toRow > 9 || toCol < 0 || toCol > 8) {
+        return { valid: false, reason: "Ngoài bàn cờ" };
+    }
+    
+    if (fromRow === toRow && fromCol === toCol) {
+        return { valid: false, reason: "Không được đứng yên" };
+    }
+    
+    let moveValid = false;
+    
+    switch (piece.type) {
+        case 'king': moveValid = isValidKingMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'advisor': moveValid = isValidAdvisorMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'elephant': moveValid = isValidElephantMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'knight': moveValid = isValidKnightMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'rook': moveValid = isValidRookMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'cannon': moveValid = isValidCannonMove(piece, fromRow, fromCol, toRow, toCol); break;
+        case 'pawn': moveValid = isValidPawnMove(piece, fromRow, fromCol, toRow, toCol); break;
+        default: return { valid: false, reason: "Loại quân không xác định" };
+    }
+    
+    if (!moveValid) return { valid: false, reason: "Nước đi không hợp lệ theo luật" };
+    
+    const targetPiece = boardState[toRow][toCol];
+    if (targetPiece && targetPiece.color === piece.color) {
+        return { valid: false, reason: "Không thể ăn quân cùng màu" };
+    }
+    
+    if (piece.type === 'king') {
+        if (willKingsFaceAfterMove(piece, fromRow, fromCol, toRow, toCol)) {
+            return { valid: false, reason: "Tướng không được đối mặt với tướng đối phương" };
+        }
+    } else if (targetPiece && targetPiece.type === 'king') {
+        return { valid: false, reason: "Không thể ăn tướng trực tiếp" };
+    }
+    
+    if (willBeInCheck(piece, fromRow, fromCol, toRow, toCol)) {
+        return { valid: false, reason: "Nước đi này khiến tướng bị chiếu" };
+    }
+    
+    if (willKingsFaceAfterMove(piece, fromRow, fromCol, toRow, toCol)) {
+        return { valid: false, reason: "Nước đi này làm hai tướng đối mặt nhau" };
+    }
+    
+    if (targetPiece) {
+        const originalTarget = boardState[toRow][toCol];
+        boardState[toRow][toCol] = null;
+        
+        let redKing = null, blackKing = null;
+        for (let r = 0; r < 10; r++) {
+            for (let c = 0; c < 9; c++) {
+                const p = boardState[r][c];
+                if (p && p.type === 'king') {
+                    if (p.color === 'red') redKing = { row: r, col: c };
+                    else blackKing = { row: r, col: c };
+                }
+            }
+        }
+        
+        if (redKing && blackKing && redKing.col === blackKing.col) {
+            const startRow = Math.min(redKing.row, blackKing.row);
+            const endRow = Math.max(redKing.row, blackKing.row);
+            let pieceCount = 0;
+            for (let r = startRow + 1; r < endRow; r++) {
+                if (boardState[r][redKing.col]) pieceCount++;
+            }
+            
+            if (pieceCount === 0) {
+                boardState[toRow][toCol] = originalTarget;
+                return { valid: false, reason: "Không được ăn quân này vì sẽ làm hai tướng đối mặt" };
+            }
+        }
+        
+        boardState[toRow][toCol] = originalTarget;
+    }
+    
+    return { valid: true, reason: "Hợp lệ" };
+}
+
+function findAllValidMoves(piece, row, col) {
+    const moves = [];
+    for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 9; c++) {
+            const validation = isValidMove(piece, row, col, r, c);
+            if (validation.valid) moves.push({ row: r, col: c });
+        }
+    }
+    return moves;
+}
+
+// ========== CHỨC NĂNG PHÂN TÍCH AI ==========
+
+// Bật/tắt chế độ phân tích
+function toggleAnalysis() {
+    if (analysisMode) {
+        // Tắt phân tích
+        analysisMode = false;
+        analysisArrows = [];
+        bestMoves = { red: null, black: null };
+        document.getElementById('analyzeBtn').classList.remove('analysis-active');
+        document.getElementById('analyzeBtn').innerHTML = '🔍 Phân tích';
+        document.getElementById('queryResult').textContent = 'Chế độ phân tích đã tắt.\nNhấn nút "🔍 Phân tích" để AI đề xuất nước đi tốt nhất.';
+        
+        // Vẽ lại bàn cờ
+        drawAll();
+        
+        document.getElementById('pieceInfo').textContent = 'Chế độ phân tích đã tắt';
+    } else {
+        // Bật phân tích
+        analysisMode = true;
+        document.getElementById('analyzeBtn').classList.add('analysis-active');
+        document.getElementById('analyzeBtn').innerHTML = '🔍 Đang phân tích...';
+        document.getElementById('pieceInfo').textContent = 'AI đang phân tích nước đi tốt nhất...';
+        
+        // Gọi AI phân tích
+        analyzePosition();
+    }
+}
+
+// Phân tích vị trí hiện tại và đề xuất nước đi
+function analyzePosition() {
+    showLoading('AI đang phân tích nước đi...');
+    
+    // Giả lập AI phân tích (trong thực tế sẽ gọi API AI)
+    setTimeout(() => {
+        // Tìm nước đi tốt nhất cho cả hai bên
+        const redMove = findBestMoveForSide('red');
+        const blackMove = findBestMoveForSide('black');
+        
+        bestMoves.red = redMove;
+        bestMoves.black = blackMove;
+        
+        // Tạo mũi tên phân tích
+        analysisArrows = [];
+        
+        if (redMove) {
+            analysisArrows.push({
+                from: { row: redMove.from.row, col: redMove.from.col },
+                to: { row: redMove.to.row, col: redMove.to.col },
+                color: 'red'
+            });
+        }
+        
+        if (blackMove) {
+            analysisArrows.push({
+                from: { row: blackMove.from.row, col: blackMove.from.col },
+                to: { row: blackMove.to.row, col: blackMove.to.col },
+                color: 'black'
+            });
+        }
+        
+        // Cập nhật UI
+        document.getElementById('analyzeBtn').innerHTML = '🔍 Tắt phân tích';
+        
+        // Hiển thị kết quả phân tích
+        let analysisResult = '📊 KẾT QUẢ PHÂN TÍCH AI:\n';
+        analysisResult += '════════════════════════════════\n\n';
+        
+        if (redMove) {
+            const piece = boardState[redMove.from.row][redMove.from.col];
+            analysisResult += `🔴 NƯỚC ĐI TỐT NHẤT CHO ĐỎ:\n`;
+            analysisResult += `   • ${piece.name}: (${getPlayerCol(redMove.from.col, 'red')},${getPlayerRow(redMove.from.row, 'red')}) → (${getPlayerCol(redMove.to.col, 'red')},${getPlayerRow(redMove.to.row, 'red')})\n`;
+            analysisResult += `   • Điểm đánh giá: +${redMove.score.toFixed(1)}\n`;
+        }
+        
+        if (blackMove) {
+            const piece = boardState[blackMove.from.row][blackMove.from.col];
+            analysisResult += `\n⚫ NƯỚC ĐI TỐT NHẤT CHO ĐEN:\n`;
+            analysisResult += `   • ${piece.name}: (${getPlayerCol(blackMove.from.col, 'black')},${getPlayerRow(blackMove.from.row, 'black')}) → (${getPlayerCol(blackMove.to.col, 'black')},${getPlayerRow(blackMove.to.row, 'black')})\n`;
+            analysisResult += `   • Điểm đánh giá: +${blackMove.score.toFixed(1)}\n`;
+        }
+        
+        analysisResult += '\n📈 ĐÁNH GIÁ THẾ TRẬN:\n';
+        const evalValue = ((redMove?.score || 0) - (blackMove?.score || 0)).toFixed(1);
+        if (parseFloat(evalValue) > 0) {
+            analysisResult += `   • Ưu thế thuộc về Đỏ (+${evalValue})\n`;
+        } else if (parseFloat(evalValue) < 0) {
+            analysisResult += `   • Ưu thế thuộc về Đen (${evalValue})\n`;
+        } else {
+            analysisResult += `   • Thế trận cân bằng (${evalValue})\n`;
+        }
+        
+        document.getElementById('queryResult').textContent = analysisResult;
+        document.getElementById('pieceInfo').textContent = 'AI đã phân tích xong. Mũi tên tím chỉ nước đi tốt nhất.';
+        
+        // Vẽ lại với mũi tên
+        drawAll();
+        
+        hideLoading();
+    }, 1500);
+}
+
+// Tìm nước đi tốt nhất cho một bên (giả lập AI đơn giản)
+function findBestMoveForSide(side) {
+    const color = side === 'red' ? 'red' : 'black';
+    let bestMove = null;
+    let bestScore = -Infinity;
+    
+    // Duyệt qua tất cả quân cờ của bên này
+    for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 9; c++) {
+            const piece = boardState[r][c];
+            if (piece && piece.color === color) {
+                // Tìm tất cả nước đi hợp lệ cho quân này
+                const moves = findAllValidMoves(piece, r, c);
+                
+                // Đánh giá từng nước đi
+                for (const move of moves) {
+                    const score = evaluateMove(piece, r, c, move.row, move.col);
+                    
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = {
+                            from: { row: r, col: c },
+                            to: { row: move.row, col: move.col },
+                            score: score,
+                            piece: piece
+                        };
+                    }
+                }
+            }
+        }
+    }
+    
+    return bestMove;
+}
+
+// Đánh giá một nước đi
+function evaluateMove(piece, fromRow, fromCol, toRow, toCol) {
+    let score = 0;
+    
+    // Ưu tiên ăn quân
+    const targetPiece = boardState[toRow][toCol];
+    if (targetPiece) {
+        score += targetPiece.value * 2; // Ăn quân đối phương
+    }
+    
+    // Ưu tiên di chuyển đến vị trí trung tâm
+    const centerCol = 4;
+    const centerRow = piece.color === 'red' ? 8 : 1;
+    const distanceToCenter = Math.abs(toCol - centerCol) + Math.abs(toRow - centerRow);
+    score += (8 - distanceToCenter) * 0.5;
+    
+    // Ưu tiên bảo vệ tướng
+    if (piece.type === 'king') {
+        score += 5; // Di chuyển tướng an toàn
+    }
+    
+    // Ưu tiên tấn công
+    if (isAttackingMove(piece, toRow, toCol)) {
+        score += 3;
+    }
+    
+    // Ưu tiên phòng thủ
+    if (isDefensiveMove(piece, toRow, toCol)) {
+        score += 2;
+    }
+    
+    return score;
+}
+
+// Kiểm tra nước đi có tấn công không
+function isAttackingMove(piece, toRow, toCol) {
+    // Kiểm tra các hướng xung quanh vị trí đích
+    const directions = [
+        [-1, 0], [1, 0], [0, -1], [0, 1],
+        [-1, -1], [-1, 1], [1, -1], [1, 1]
+    ];
+    
+    for (const [dr, dc] of directions) {
+        const newRow = toRow + dr;
+        const newCol = toCol + dc;
+        
+        if (newRow >= 0 && newRow < 10 && newCol >= 0 && newCol < 9) {
+            const target = boardState[newRow][newCol];
+            if (target && target.color !== piece.color) {
+                return true;
+            }
+        }
+    }
+    
+    return false;
+}
+
+// Kiểm tra nước đi có phòng thủ không
+function isDefensiveMove(piece, toRow, toCol) {
+    // Kiểm tra xem có bảo vệ quân quan trọng không
+    const kingPos = findKing(piece.color);
+    if (kingPos) {
+        const distanceToKing = Math.abs(toRow - kingPos.row) + Math.abs(toCol - kingPos.col);
+        if (distanceToKing <= 2) {
+            return true;
+        }
+    }
+    
+    return false;
+}
+
+// ========== CÁC HÀM CHÍNH ==========
+
+function loadFenFromString(fen) {
+    const parts = fen.split(' ');
+    const fenBoard = parts[0];
+    const rows = fenBoard.split('/');
+    
+    pieces = [];
+    boardState = Array(10).fill().map(() => Array(9).fill(null));
+    selectedPiece = null;
+    validMoves = [];
+    analysisArrows = [];
+    bestMoves = { red: null, black: null };
+    gameOver = false;
+    
+    document.getElementById('winMessage').style.display = 'none';
+    
+    let row = 0;
+    for (const fenRow of rows) {
+        let col = 0;
+        for (const char of fenRow) {
+            if (col >= 9) break;
+            
+            if (isNaN(char)) {
+                const pieceInfo = pieceMap[char];
+                if (pieceInfo) {
+                    const piece = {
+                        row: row,
+                        col: col,
+                        char: pieceInfo.char,
+                        name: pieceInfo.name,
+                        type: pieceInfo.type,
+                        color: char === char.toLowerCase() ? 'black' : 'red',
+                        fenChar: char,
+                        value: pieceInfo.value
+                    };
+                    pieces.push(piece);
+                    boardState[row][col] = piece;
+                }
+                col++;
+            } else {
+                col += parseInt(char);
+            }
+        }
+        row++;
+    }
+    
+    document.getElementById('fenInput').value = fen;
+    currentFen = fen;
+    currentSide = parts.length > 1 ? parts[1] : 'w';
+    
+    inCheck = isInCheck(currentSide === 'w' ? 'red' : 'black');
+    if (inCheck) {
+        document.getElementById('checkWarning').style.display = 'block';
+        setTimeout(() => {
+            document.getElementById('checkWarning').style.display = 'none';
+        }, 3000);
+    }
+    
+    drawAll();
+    updateStatistics();
+    document.getElementById('pieceInfo').textContent = "Không có quân được chọn";
+    
+    // Tắt phân tích nếu đang bật
+    if (analysisMode) {
+        analysisMode = false;
+        document.getElementById('analyzeBtn').classList.remove('analysis-active');
+        document.getElementById('analyzeBtn').innerHTML = '🔍 Phân tích';
+    }
+}
+
+function updateStatistics() {
+    let redCount = 0, blackCount = 0;
+    let redValue = 0, blackValue = 0;
+    
+    pieces.forEach(piece => {
+        if (piece.color === 'red') {
+            redCount++;
+            redValue += piece.value;
+        } else {
+            blackCount++;
+            blackValue += piece.value;
+        }
+    });
+    
+    document.getElementById('redPieces').textContent = redCount;
+    document.getElementById('blackPieces').textContent = blackCount;
+    document.getElementById('moveCount').textContent = moveHistory.length;
+    
+    const evalValue = ((redValue - blackValue) / 100).toFixed(1);
+    document.getElementById('evaluation').textContent = evalValue >= 0 ? `+${evalValue}` : evalValue;
+}
+
+function movePiece(fromRow, fromCol, toRow, toCol, targetPiece) {
+    const piece = boardState[fromRow][fromCol];
+    if (!piece) return;
+    
+    const validation = isValidMove(piece, fromRow, fromCol, toRow, toCol);
+    if (!validation.valid) {
+        alert(`Nước đi không hợp lệ: ${validation.reason}`);
+        return;
+    }
+    
+    if (targetPiece) {
+        const targetIndex = pieces.findIndex(p => p === targetPiece);
+        if (targetIndex !== -1) {
+            pieces.splice(targetIndex, 1);
+            document.getElementById('pieceInfo').textContent = `Ăn quân: ${targetPiece.name}`;
+        }
+    }
+    
+    piece.row = toRow;
+    piece.col = toCol;
+    
+    boardState[fromRow][fromCol] = null;
+    boardState[toRow][toCol] = piece;
+    
+    currentSide = currentSide === 'w' ? 'b' : 'w';
+    
+    selectedPiece = null;
+    validMoves = [];
+    
+    // Xóa mũi tên phân tích khi di chuyển
+    analysisArrows = [];
+    
+    const moveNotation = getMoveNotation(piece, fromRow, fromCol, toRow, toCol, targetPiece);
+    const moveScore = calculateMoveScore(piece, targetPiece);
+    addMoveToHistory(moveNotation, 'MANUAL', moveScore, targetPiece ? 'Ăn quân' : 'Di chuyển');
+    
+    updateFEN();
+    
+    const enemyColor = currentSide === 'w' ? 'black' : 'red';
+    if (isCheckmate(enemyColor)) {
+        const winner = enemyColor === 'red' ? 'Đen' : 'Đỏ';
+        showWinMessage(winner);
+        return;
+    }
+    
+    inCheck = isInCheck(enemyColor);
+    if (inCheck) {
+        document.getElementById('checkWarning').style.display = 'block';
+        setTimeout(() => {
+            document.getElementById('checkWarning').style.display = 'none';
+        }, 3000);
+    }
+    
+    document.getElementById('pieceInfo').textContent = "Không có quân được chọn";
+    
+    // Vẽ lại với mũi tên phân tích (nếu đang bật)
+    drawAll();
+}
+
+// HÀM GHI KÝ HIỆU NƯỚC ĐI
+function getMoveNotation(piece, fromRow, fromCol, toRow, toCol, capturedPiece) {
+    const pieceNames = {
+        'rook': 'Xe', 'knight': 'Mã', 'elephant': 'Tượng',
+        'advisor': 'Sĩ', 'king': 'Tướng', 'cannon': 'Pháo', 'pawn': 'Tốt'
+    };
+    
+    const captureSymbol = capturedPiece ? 'x' : '';
+    const pieceName = pieceNames[piece.type];
+    
+    const fromPlayerCol = getPlayerCol(fromCol, piece.color);
+    const toPlayerCol = getPlayerCol(toCol, piece.color);
+    
+    // Xác định hướng di chuyển
+    const direction = getRelativeDirection(fromRow, fromCol, toRow, toCol, piece.color);
+    
+    // Đối với mã, tượng, sĩ - giữ nguyên cách ghi cũ
+    if (piece.type === 'knight' || piece.type === 'elephant' || piece.type === 'advisor') {
+        return `${pieceName} ${fromPlayerCol} ${captureSymbol}${direction} ${toPlayerCol}`;
+    } else {
+        // Đối với xe, pháo, tốt, tướng
+        if (fromRow === toRow) {
+            // Di chuyển ngang
+            return `${pieceName} ${fromPlayerCol} ${captureSymbol}bình ${toPlayerCol}`;
+        } else {
+            // Di chuyển dọc - đếm số bước thực tế
+            const steps = countSteps(fromRow, fromCol, toRow, toCol);
+            return `${pieceName} ${fromPlayerCol} ${captureSymbol}${direction} ${steps}`;
+        }
+    }
+}
+
+function calculateMoveScore(piece, capturedPiece) {
+    let score = piece.value / 10;
+    if (capturedPiece) score += capturedPiece.value / 5;
+    if (piece.type === 'pawn' && hasCrossedRiver(piece)) score += 0.5;
+    return score.toFixed(1);
+}
+
+function showPieceRules(piece) {
+    const rulesDisplay = document.getElementById('rulesDisplay');
+    let rulesText = '';
+    
+    switch (piece.type) {
+        case 'king':
+            rulesText = `♚ TƯỚNG (${piece.name}):
+• Đi 1 ô thẳng (ngang/dọc)
+• Chỉ trong cung 3×3
+• Không được đối mặt tướng`;
+            break;
+        case 'advisor':
+            rulesText = `♛ SĨ (${piece.name}):
+• Đi chéo 1 ô
+• Chỉ trong cung 3×3`;
+            break;
+        case 'elephant':
+            rulesText = `♝ TƯỢNG (${piece.name}):
+• Đi chéo 2 ô
+• Không qua sông
+• Không bị quân cản giữa`;
+            break;
+        case 'knight':
+            rulesText = `♞ MÃ (${piece.name}):
+• Đi hình chữ L (2,1)
+• Bị cản nếu có quân kề bên`;
+            break;
+        case 'rook':
+            rulesText = `♜ XE (${piece.name}):
+• Đi thẳng không giới hạn
+• Không được có quân cản`;
+            break;
+        case 'cannon':
+            rulesText = `♟ PHÁO (${piece.name}):
+• Di chuyển như Xe
+• Ăn quân cần 1 quân làm ngòi`;
+            break;
+        case 'pawn':
+            const hasCrossed = hasCrossedRiver(piece);
+            if (hasCrossed) {
+                rulesText = `♙ TỐT (${piece.name} - ĐÃ QUA SÔNG):
+• Đi thẳng 1 ô (tiến)
+• Đi ngang 1 ô (trái/phải) - CÓ THỂ ĂN QUÂN
+• Không được đi lùi
+• Phạm vi di chuyển tăng lên!`;
+            } else {
+                rulesText = `♙ TỐT (${piece.name} - CHƯA QUA SÔNG):
+• Chỉ đi thẳng 1 ô (tiến)
+• Không được đi lùi/ngang
+• Qua sông: được đi ngang và ăn quân!`;
+            }
+            break;
+    }
+    
+    rulesDisplay.innerHTML = rulesText;
+    rulesDisplay.style.display = 'block';
+}
+
+function toggleRules() {
+    const rulesDisplay = document.getElementById('rulesDisplay');
+    rulesDisplay.style.display = rulesDisplay.style.display === 'none' ? 'block' : 'none';
+}
+
+function updateFEN() {
+    let fen = '';
+    
+    for (let row = 0; row < 10; row++) {
+        let emptyCount = 0;
+        let rowFen = '';
+        
+        for (let col = 0; col < 9; col++) {
+            const piece = boardState[row][col];
+            
+            if (piece) {
+                if (emptyCount > 0) {
+                    rowFen += emptyCount;
+                    emptyCount = 0;
+                }
+                rowFen += piece.fenChar;
+            } else {
+                emptyCount++;
+            }
+        }
+        
+        if (emptyCount > 0) rowFen += emptyCount;
+        fen += rowFen;
+        if (row < 9) fen += '/';
+    }
+    
+    fen += ` ${currentSide}`;
+    currentFen = fen;
+    document.getElementById('fenInput').value = fen;
+    updateStatistics();
+}
+
+function handleKeyPress(e) {
+    if (e.key === 'Escape') {
+        selectedPiece = null;
+        validMoves = [];
+        document.getElementById('pieceInfo').textContent = "Không có quân được chọn";
+        document.getElementById('rulesDisplay').style.display = 'none';
+        drawAll();
+    }
+}
+
+function copyFen() {
+    const fenInput = document.getElementById('fenInput');
+    fenInput.select();
+    document.execCommand('copy');
+    alert('Đã sao chép FEN vào clipboard!');
+}
+
+function resetBoard() {
+    if (confirm('Bạn có chắc muốn reset bàn cờ về vị trí ban đầu?')) {
+        currentFen = examples.standard.fen;
+        loadFenFromString(currentFen);
+        moveHistory = [];
+        updateMoveHistory();
+        inCheck = false;
+        gameOver = false;
+        document.getElementById('checkWarning').style.display = 'none';
+        document.getElementById('winMessage').style.display = 'none';
+    }
+}
+
+// ========== XOAY BÀN CỜ ==========
+
+function rotateBoard() {
+    boardRotated = !boardRotated;
+    
+    // Cập nhật hiển thị
+    drawAll();
+    
+    document.getElementById('pieceInfo').textContent = boardRotated ? 
+        "Bàn cờ đã xoay - Quân đen ở phía bạn" : 
+        "Bàn cờ bình thường - Quân đỏ ở phía bạn";
+}
+
+function queryChessDB() {
+    const fen = document.getElementById('fenInput').value.trim();
+    
+    if (!fen) {
+        alert('Vui lòng nhập FEN trước khi phân tích!');
+        return;
+    }
+    
+    showLoading('Đang truy vấn cơ sở dữ liệu...');
+    
+    setTimeout(() => {
+        const result = generateMockQueryResult(fen);
+        document.getElementById('queryResult').textContent = result;
+        hideLoading();
+        addMoveToHistory('QUERY', 'DB', '+0.0', 'Truy vấn cơ sở dữ liệu');
+    }, 1500);
+}
+
+function generateMockQueryResult(fen) {
+    const evalValues = ['+0.5', '-0.3', '+1.2', '-0.7', '+0.9', '-0.2'];
+    const depths = [18, 22, 25, 19, 23, 21];
+    const bestMoves = [
+        ['Pháo 2 bình 5', 'Mã 8 tấn 7', 'Xe 1 tấn 1'],
+        ['Tốt 3 tấn 1', 'Pháo 8 bình 5', 'Mã 2 tấn 3'],
+        ['Xe 9 bình 8', 'Pháo 2 bình 5', 'Mã 2 tấn 3'],
+        ['Tốt 7 tấn 1', 'Pháo 2 bình 5', 'Xe 1 bình 2']
+    ];
+    
+    const randomEval = evalValues[Math.floor(Math.random() * evalValues.length)];
+    const randomDepth = depths[Math.floor(Math.random() * depths.length)];
+    const randomMoves = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    
+    return `🎯 PHÂN TÍCH THẾ CỜ (CHESSDB)\n` +
+           `════════════════════════════════\n` +
+           `FEN: ${fen}\n\n` +
+           `📊 ĐÁNH GIÁ: ${randomEval}\n` +
+           `   ${parseFloat(randomEval) > 0 ? '🔴 Ưu thế Đỏ' : '⚫ Ưu thế Đen'}\n\n` +
+           `⚙️ THÔNG SỐ KỸ THUẬT:\n` +
+           `   • Độ sâu: ${randomDepth}\n` +
+           `   • Thời gian: ${(Math.random() * 2 + 0.5).toFixed(2)}s\n` +
+           `   • Nút: ${(Math.floor(Math.random() * 5000000) + 1000000).toLocaleString()}\n\n` +
+           `🎮 NƯỚC TỐT NHẤT:\n` +
+           `   1. ${randomMoves[0]}\n` +
+           `   2. ${randomMoves[1]}\n` +
+           `   3. ${randomMoves[2]}\n\n` +
+           `📈 THỐNG KÊ DATABASE:\n` +
+           `   • Database hits: ${Math.floor(Math.random() * 500) + 100}\n` +
+           `   • Cache: ${Math.random() > 0.5 ? '✅ HIT' : '❌ MISS'}\n` +
+           `   • Generated: ${new Date().toLocaleTimeString('vi-VN')}`;
+}
+
+function loadFen() {
+    const fen = document.getElementById('fenInput').value.trim();
+    
+    if (!fen) {
+        alert('Vui lòng nhập FEN!');
+        return;
+    }
+    
+    const parts = fen.split(' ');
+    if (parts.length < 2 || parts[0].split('/').length !== 10) {
+        alert('FEN không hợp lệ! Vui lòng nhập FEN cờ tướng đúng định dạng (10 hàng).');
+        return;
+    }
+    
+    loadFenFromString(fen);
+    addMoveToHistory('LOAD', 'FEN', '0.0', 'Tải FEN mới');
+}
+
+function clearFen() {
+    document.getElementById('fenInput').value = '';
+}
+
+function setSide(side) {
+    currentSide = side;
+    const fen = currentFen.split(' ');
+    fen[1] = side;
+    currentFen = fen.join(' ');
+    document.getElementById('fenInput').value = currentFen;
+}
+
+function addMoveToHistory(move, system, score, note) {
+    moveHistory.push({ move, system, score, note });
+    if (moveHistory.length > 10) moveHistory.shift();
+    updateMoveHistory();
+}
+
+function updateMoveHistory() {
+    const movesList = document.getElementById('movesList');
+    movesList.innerHTML = '';
+    
+    moveHistory.forEach((item, index) => {
+        const moveElement = document.createElement('div');
+        moveElement.className = 'move';
+        moveElement.innerHTML = `
+            <div>${item.move}</div>
+            <div>${item.system}</div>
+            <div>${item.score}</div>
+            <div>${item.note}</div>
+        `;
+        movesList.appendChild(moveElement);
+    });
+}
+
+function showLoading(text) {
+    document.getElementById('loadingText').textContent = text;
+    document.getElementById('loading').style.display = 'block';
+}
+
+function hideLoading() {
+    document.getElementById('loading').style.display = 'none';
+}
+
+// Khởi tạo khi trang tải xong
+window.onload = function() {
+    drawAll();
+    loadFenFromString(currentFen);
+    
+    canvas.addEventListener('click', handleCanvasClick);
+    document.addEventListener('keydown', handleKeyPress);
+    
+    const applyRules = document.getElementById('applyRules');
+    
+    applyRules.addEventListener('change', function() {
+        if (!this.checked) {
+            alert('⚠️ Luật đã được tắt. Các nước đi không còn bị kiểm tra!');
+        }
+    });
+};
+</script>
+</body>
+</html>
